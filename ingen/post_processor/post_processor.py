@@ -2,14 +2,15 @@ import logging
 import time
 import pandas as pd
 
-from ingen.post_processor.common_post_processor import pivot_to_dynamic_columns
+from ingen.post_processor.common_post_processor import pivot_to_dynamic_columns, expand_metadata
 
-log = logging.getLogger()
+log = logging.getLogger(__name__)
 
 class PostProcessor:
 
     POST_PROCESSORS={
-        'pivot': pivot_to_dynamic_columns
+        'pivot': pivot_to_dynamic_columns,
+        'expand_metadata': expand_metadata
     }
 
     def __init__(self, post_processes, formatted_data):
