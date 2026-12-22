@@ -1088,6 +1088,57 @@ interfaces:
           value_col: defn_value
 ```
 
+####  Expand Metadata
+
+The `expand_metadata` post processor expands a dict-valued column into individual columns. It supports
+Protobuf-style typed-value wrappers (e.g. `{"stringValue": "x"}`, `{"numberValue": 5}`) and automatically
+extracts the scalar value from them.
+
+This is useful when a source produces a metadata object where each key maps to a typed-value wrapper,
+and you want to flatten those into separate columns in the dataframe.
+
+**Configuration:**
+
+| Field Name | Type | Description |
+| --- | --- | --- |
+| source_column | string | **REQUIRED**. Name of the dict-valued column to expand. |
+| drop_source | boolean | **Optional**. Whether to drop the source column after expansion. Default: `true` |
+
+**Supported typed-value wrappers:** `stringValue`, `numberValue`, `boolValue`, `integerValue`, `doubleValue`
+
+**Conflict detection:** If any metadata key conflicts with an existing dataframe column name, a `KeyError` is raised to prevent silent data overwrites.
+
+```
+interfaces:
+  interface_name:
+    post_processing:
+      - type: expand_metadata
+        processing_values:
+          source_column: metadata
+          drop_source: true
+```
+
+Note: the source column must reach post-processing as a dict-valued column, so it must be listed under the
+interface's `columns` (the formatter drops columns that are not listed). Also note that `pd.json_normalize`
+flattens nested objects inside the records selected by `record_path`, so with a JSON file source the dict
+column should come from a `meta` field declared alongside `record_path` (meta fields are not flattened).
+
+**Example:**
+
+Given a dataframe with a `metadata` column:
+
+| id | name | metadata |
+| --- | --- | --- |
+| 1001 | Growth | {'ADVISORY_FEE': {'numberValue': 30000}, 'BUILDING_BLOCK': {'stringValue': 'Y'}} |
+| 1002 | Balanced | {'ADVISORY_FEE': {'numberValue': 10000}, 'BUILDING_BLOCK': {'stringValue': 'N'}} |
+
+After applying `expand_metadata`, the output will be:
+
+| id | name | ADVISORY_FEE | BUILDING_BLOCK |
+| --- | --- | --- | --- |
+| 1001 | Growth | 30000 | Y |
+| 1002 | Balanced | 10000 | N |
+
 
 **Output**
 
