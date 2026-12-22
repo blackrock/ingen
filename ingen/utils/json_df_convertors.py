@@ -34,13 +34,15 @@ def _filtered_df(df, data_key, meta):
         return df
 
     cols = []
-    cols.extend(data_key)
+    if data_key is not None:
+        cols.extend(data_key)
 
-    for key in meta:
-        if isinstance(key, list):
-            cols.append(".".join(key))
-        else:
-            cols.append(key)
+    if meta is not None:
+        for key in meta:
+            if isinstance(key, list):
+                cols.append(".".join(key))
+            else:
+                cols.append(key)
 
     return df[cols]
 
