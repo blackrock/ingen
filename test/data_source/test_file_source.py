@@ -2,6 +2,9 @@
 #  All Rights Reserved.
 
 import unittest
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch, Mock
 
 import pandas as pd
@@ -49,6 +52,21 @@ class TestFileSource(unittest.TestCase):
         source = FileSource(config, params_map)
         expected = source.fetch_validations()
         self.assertEqual(config.get('src_data_checks'), expected)
+
+    def test_named_infile_override_keeps_other_sources_date_interpolation(self):
+        with TemporaryDirectory() as directory:
+            directory = Path(directory)
+            (directory / 'positions_20260102.csv').write_text('value\n17\n', encoding='utf-8')
+            accounts = directory / 'accounts_override.csv'
+            accounts.write_text('value\n42\n', encoding='utf-8')
+            params = {'run_date': date(2026, 1, 2), 'infile': {'accounts': str(accounts)}}
+            config = {'type': 'file', 'file_type': 'delimited_file', 'use_infile': True, 'delimiter': ','}
+            positions = FileSource(dict(config, id='positions',
+                                        file_path=str(directory / 'positions_$date(%Y%m%d).csv')), params)
+            overridden = FileSource(dict(config, id='accounts', file_path='unused.csv'), params)
+
+            self.assertEqual(overridden.fetch()['value'].tolist(), [42])
+            self.assertEqual(positions.fetch()['value'].tolist(), [17])
 
 
 if __name__ == '__main__':
