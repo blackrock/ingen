@@ -53,8 +53,7 @@ class ApiDestination:
         reader_props = {
             'retries': api_request_props.get('retries', 2),
             'interval': api_request_props.get('interval', 1),
-            'success_criteria': get_criteria_by_name(api_request_props.get('success_criteria',
-                                                                           get_criteria_by_name('status_criteria'))),
+            'success_criteria': get_criteria_by_name(api_request_props.get('success_criteria', 'status_criteria')),
             'criteria_options': api_request_props.get('criteria_options', DEFAULT_STATUS_CRITERIA_OPTIONS),
             'tasks_len': api_request_props.get('tasks_len', 1),
             'queue_size': api_request_props.get('queue_size', 1),

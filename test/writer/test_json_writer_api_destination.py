@@ -94,6 +94,21 @@ class TestApiDestination(unittest.TestCase):
         mock_df_writer_class.assert_called_with(fake_response_data, writer_props)
         mock_writer.write.assert_called()
 
+    @patch('ingen.writer.json_writer.destinations.api_destination.DataFrameWriter')
+    @patch('ingen.writer.json_writer.destinations.api_destination.APIReader')
+    def test_success_criteria_defaults_to_status_criteria(self, mock_api_reader_class, mock_df_writer_class):
+        del self.api_request_props['success_criteria']
+        del self.api_request_props['criteria_options']
+        mock_api_reader_class.return_value.execute.return_value = pd.DataFrame({})
+
+        ApiDestination().handle(['{"sample_json": 1}'], {
+            'api_request_props': self.api_request_props,
+            'api_response_props': self.api_response_props
+        })
+
+        _, reader_props = mock_api_reader_class.call_args.args
+        self.assertIs(get_criteria_by_name('status_criteria'), reader_props['success_criteria'])
+
     def test_raises_value_error_with_invalid_json(self):
         # valid json strings are enclosed in double quotes, not single quote
         invalid_json_strings = ["{'name': 'sample'}"]
