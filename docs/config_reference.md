@@ -1060,10 +1060,10 @@ Expect column entries to be parseable (type casted) to provided type.
 	    args: ["float"]
 'args' takes a string representing the data type that each column should have as entries. Valid data types include 'str', 'int', 'float'.
 
-**expect_column_to_be_present_in**
+**expect_column_values_to_be_present_in**
 Expects all column values to be present in all columns of sources provided.
 	validations:
-	  - type: expect_column_to_be_present_in
+	  - type: expect_column_values_to_be_present_in
 	    severity: "warning"
 	    args: [[COL_2, cusip], [COL_3,cusip]]
 'args' takes list of all sources along with the column name, in which we need to check whether all values of current column are present.

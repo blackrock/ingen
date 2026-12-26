@@ -140,6 +140,8 @@ def expect_column_values_to_be_present_in(ge_dataframe, column_name, *file_col_l
         are_col_values_present = ge_dataframe[column_name].isin(data[intersection_source][intersection_column])
         column_values_not_present = ge_dataframe[column_name][~are_col_values_present]
 
+        if column_values_not_present.empty:
+            continue
         unexpected_list.append(list(
             map(lambda x, i_source=intersection_source, i_column=intersection_column: [x, i_source, i_column],
                 column_values_not_present.values)))
@@ -150,7 +152,7 @@ def expect_column_values_to_be_present_in(ge_dataframe, column_name, *file_col_l
 
     custom_expectation_validation_result = build_expectation_validation_result(ge_dataframe, column_name,
                                                                                expectation_type, success,
-                                                                               meta, unexpected_index_list,
+                                                                               meta, list(unexpected_index_list),
                                                                                unexpected_list=unexpected_list)
     custom_expectation_validation_results.append(custom_expectation_validation_result)
     return ge_dataframe
