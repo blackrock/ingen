@@ -494,6 +494,28 @@ class TestValidations(unittest.TestCase):
         actual_validation_msg = validation_summary[1]
         self.assertEqual(expected_validation_msg, actual_validation_msg)
 
+    def test_expect_column_values_to_be_present_in_when_all_values_present(self):
+        columns = [
+            {
+                'src_col_name': 'CUSIP',
+                'validations': [
+                    {
+                        'type': 'expect_column_values_to_be_present_in',
+                        'severity': 'blocker',
+                        'args': [['source1', 'ID'], ['source2', 'ID']]
+                    }
+                ]
+            }
+        ]
+        data = {
+            'source1': pd.DataFrame({'ID': ['0', '1', '0.3']}),
+            'source2': pd.DataFrame({'ID': ['0.3', '1', '0', '3.4']})
+        }
+        dataframe = pd.DataFrame({'CUSIP': ['0', '1', '0.3']})
+        validated_dataframe, validation_summary = Validation(dataframe, columns, data=data).apply_validations()
+        self.assertListEqual([], validation_summary)
+        self.assertEqual(3, len(validated_dataframe))
+
     def test_expect_column_values_to_be_present_in_when_given_source_wrong(self):
         columns = [
             {
