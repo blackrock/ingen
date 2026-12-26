@@ -14,7 +14,7 @@ class SourceFactory:
         if source['type'] == DataSourceType.File.value:
             return FileSource(source, params_map)
         elif source['type'] == DataSourceType.MYSQL.value:
-            return MYSQLSource(source)
+            return MYSQLSource(source, params_map)
         elif source['type'] == DataSourceType.Api.value:
             # Conditional import added here to avoid circular dependency
             # API Source -> URL Constructor -> Source Factory -> API Source
