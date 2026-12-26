@@ -106,6 +106,8 @@ async def fetch(session, queue, request_params, results):
             break
         except Exception as e:
             log.exception(f"Error in fetch task:  {e}")
+            # keep the error so that execute_requests() can count this request as failed
+            results.append(e)
             queue.task_done()
         else:
             results.append(response)

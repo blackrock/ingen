@@ -115,6 +115,30 @@ class MyTestCase(unittest.TestCase):
         parsed_data = execute_requests(requests, self.request_params)
         self.assertListEqual(expected_responses, parsed_data)
 
+    def _execute_with_one_failing_request(self, mock_http_retry_request, ignore_failure):
+        requests = [
+            HTTPRequest(url="www.test-url.com", method="GET"),
+            HTTPRequest(url="www.unreachable-url.com", method="GET")
+        ]
+
+        async def mock_response(session, method, url, **kwargs):
+            if url == "www.unreachable-url.com":
+                raise ConnectionError("Cannot connect to host")
+            return HTTPResponse(200, dict(), {'name': 'Amit'})
+
+        mock_http_retry_request.side_effect = mock_response
+        return execute_requests(requests, {**self.request_params, 'ignore_failure': ignore_failure})
+
+    @patch('ingen.utils.app_http.http_util.http_retry_request')
+    def test_request_error_raises_when_failures_are_not_ignored(self, mock_http_retry_request):
+        with self.assertRaisesRegex(Exception, "Failure in executing requests."):
+            self._execute_with_one_failing_request(mock_http_retry_request, ignore_failure=False)
+
+    @patch('ingen.utils.app_http.http_util.http_retry_request')
+    def test_request_error_is_skipped_when_failures_are_ignored(self, mock_http_retry_request):
+        parsed_data = self._execute_with_one_failing_request(mock_http_retry_request, ignore_failure=True)
+        self.assertListEqual([{'name': 'Amit'}], parsed_data)
+
 
 if __name__ == '__main__':
     unittest.main()
