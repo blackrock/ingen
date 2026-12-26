@@ -31,13 +31,12 @@ class FileSource(DataSource):
         infile = params_map.get('infile') if params_map else None
         if infile and source.get('use_infile'):
             if isinstance(infile, dict):
-                if self.id in infile:
-                    source['file_path'] = infile[self.id]
-            else:
+                infile = infile.get(self.id)
+            if infile is not None:
                 source['file_path'] = infile
-            self._src = source
-        else:
-            self._src = self.format_file_path(source, params_map)
+                self._src = source
+                return
+        self._src = self.format_file_path(source, params_map)
 
     def fetch(self):
         """
