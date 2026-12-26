@@ -76,7 +76,7 @@ def expand_metadata(dataframe, config):
             discovered_keys.update(cell_value.keys())
 
     # Check for conflicts between discovered keys and existing columns
-    existing_columns = set(dataframe.columns) - {source_column}
+    existing_columns = set(dataframe.columns)
     conflicting_keys = discovered_keys & existing_columns
     if conflicting_keys:
         raise KeyError(f"Metadata keys {sorted(conflicting_keys)} conflict with existing dataframe columns.")

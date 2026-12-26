@@ -176,6 +176,19 @@ class TestCommonPostProcessors(unittest.TestCase):
         with self.assertRaises(KeyError):
             expand_metadata(dataframe, config)
 
+    def test_expand_metadata_rejects_a_key_matching_the_source_column(self):
+        metadata = {'metadata': {'stringValue': 'collision'}, 'z': {'numberValue': 7}}
+        for drop_source in (True, False):
+            with self.subTest(drop_source=drop_source):
+                dataframe = pd.DataFrame({'id': ['1001'], 'metadata': [metadata]})
+                config = {'source_column': 'metadata', 'drop_source': drop_source}
+
+                with self.assertRaisesRegex(KeyError, 'metadata.*conflict'):
+                    expand_metadata(dataframe, config)
+
+                pd.testing.assert_frame_equal(
+                    dataframe, pd.DataFrame({'id': ['1001'], 'metadata': [metadata]}))
+
 
 if __name__ == '__main__':
     unittest.main()
